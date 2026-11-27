@@ -1,0 +1,61 @@
+name: Repack RootTimer for KernelSU
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernelsu_tag:
+        description: KernelSU release tag
+        required: true
+        default: v3.2.5s-r1
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  repack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install APK tools
+        run: sdkmanager --install "build-tools;35.0.0" >/dev/null
+
+      - name: Decode signing key
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          mkdir -p signing
+          echo "$KEYSTORE" | base64 -d > signing/key.jks
+
+      - name: Download KernelSU manager
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.kernelsu_tag }}
+        run: |
+          mkdir -p input
+          gh release download "$TAG" \
+            --repo COOLak/KernelSU-3.2.5 \
+            --pattern '*-release.apk' \
+            --dir input
+
+      - name: Repack and verify payload
+        env:
+          KEYSTORE_FILE: signing/key.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          TAG: ${{ inputs.kernelsu_tag }}
+        run: ./scripts/repack.sh "$TAG"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RootTimer-KernelSU-${{ inputs.kernelsu_tag }}
+          path: output/*.apk
