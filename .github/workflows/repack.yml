@@ -6,7 +6,7 @@ on:
       kernelsu_tag:
         description: KernelSU release tag
         required: true
-        default: v3.2.5s-r1
+        default: v3.2.5s-r5
         type: string
 
 permissions:

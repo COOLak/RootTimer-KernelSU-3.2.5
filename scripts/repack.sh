@@ -26,10 +26,11 @@ rm -rf work output
 mkdir -p work/assets output
 unzip -p "$MANAGER_APK" lib/arm64-v8a/libksud.so > work/assets/ksud-s25u-kdp
 test -s work/assets/ksud-s25u-kdp
+cp base/umh_action.sh work/assets/umh_action.sh
 cp "$BASE_APK" work/repack.apk
 (
     cd work
-    zip -q repack.apk assets/ksud-s25u-kdp
+    zip -q repack.apk assets/ksud-s25u-kdp assets/umh_action.sh
 )
 zip -d work/repack.apk \
     'META-INF/MANIFEST.MF' 'META-INF/*.SF' 'META-INF/*.RSA' \
@@ -54,8 +55,7 @@ entry_hash() {
 
 for ENTRY in \
     lib/arm64-v8a/libtimer.so \
-    assets/uhexec \
-    assets/umh_action.sh; do
+    assets/uhexec; do
     ORIGINAL=$(entry_hash "$BASE_APK" "$ENTRY")
     REPACKED=$(entry_hash "$OUTPUT_APK" "$ENTRY")
     if [ "$ORIGINAL" != "$REPACKED" ]; then
@@ -64,6 +64,14 @@ for ENTRY in \
     fi
     echo "UNCHANGED $ENTRY $ORIGINAL"
 done
+
+EXPECTED_ACTION=$(sha256sum base/umh_action.sh | awk '{print $1}')
+ACTUAL_ACTION=$(entry_hash "$OUTPUT_APK" assets/umh_action.sh)
+if [ "$EXPECTED_ACTION" != "$ACTUAL_ACTION" ]; then
+    echo "The late-load action does not match its source" >&2
+    exit 1
+fi
+echo "MATCH assets/umh_action.sh $ACTUAL_ACTION"
 
 EXPECTED_KSUD=$(entry_hash "$MANAGER_APK" lib/arm64-v8a/libksud.so)
 ACTUAL_KSUD=$(entry_hash "$OUTPUT_APK" assets/ksud-s25u-kdp)
