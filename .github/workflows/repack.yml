@@ -35,6 +35,15 @@ jobs:
           mkdir -p signing
           echo "$KEYSTORE" | base64 -d > signing/key.jks
 
+      - name: Build foreground RootTimer
+        working-directory: app-src
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/signing/key.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew clean :app:assembleRelease
+
       - name: Download KernelSU manager
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,6 +62,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           TAG: ${{ inputs.kernelsu_tag }}
+          BASE_APK: app-src/app/build/outputs/apk/release/app-release.apk
         run: ./scripts/repack.sh "$TAG"
 
       - uses: actions/upload-artifact@v7

@@ -19,7 +19,8 @@ if [ "${#MANAGER_APKS[@]}" -ne 1 ]; then
     exit 1
 fi
 MANAGER_APK=${MANAGER_APKS[0]}
-BASE_APK=base/roottimer.apk
+REFERENCE_APK=base/roottimer.apk
+BASE_APK=${BASE_APK:-$REFERENCE_APK}
 OUTPUT_APK="output/RootTimer-KernelSU-${TAG}-arm64.apk"
 
 rm -rf work output
@@ -56,7 +57,7 @@ entry_hash() {
 for ENTRY in \
     lib/arm64-v8a/libtimer.so \
     assets/uhexec; do
-    ORIGINAL=$(entry_hash "$BASE_APK" "$ENTRY")
+    ORIGINAL=$(entry_hash "$REFERENCE_APK" "$ENTRY")
     REPACKED=$(entry_hash "$OUTPUT_APK" "$ENTRY")
     if [ "$ORIGINAL" != "$REPACKED" ]; then
         echo "Payload entry changed unexpectedly: $ENTRY" >&2

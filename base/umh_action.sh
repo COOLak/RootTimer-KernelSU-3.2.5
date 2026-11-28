@@ -7,8 +7,6 @@ unshare -m sh -c '
   /system/bin/logcat --version
   /system/bin/logcat late-load --allow-shell --package-name me.weishu.kernelsu
   echo "late_rc=$?"
-  /system/bin/logcat debug set-manager me.weishu.kernelsu
-  echo "manager_rc=$?"
 '
 echo "outer_rc=$?"
 grep -i kernelsu /proc/modules 2>/dev/null || echo no-module
