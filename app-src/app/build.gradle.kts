@@ -58,6 +58,10 @@ android {
             useLegacyPackaging = true
         }
     }
+    lint {
+        // Shizuku binder services are not android.app.Service subclasses.
+        disable += "Instantiatable"
+    }
 }
 
 dependencies {
