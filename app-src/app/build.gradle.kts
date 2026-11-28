@@ -12,8 +12,8 @@ android {
         applicationId = "com.roottimer.app"
         minSdk = 31
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.3-r6"
+        versionCode = 7
+        versionName = "1.3-r7"
     }
 
     signingConfigs {

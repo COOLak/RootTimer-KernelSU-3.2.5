@@ -86,7 +86,7 @@ class RootService(private val context: Context) : IRootService.Stub() {
             callback.onLog("error: failed to stage embedded files")
             return 1
         }
-        callback.onLog("verified r6 payload staged")
+        callback.onLog("verified KernelSU payload staged")
         runCatching { File(TRACE_BUF).writeText("65536\n") }
         callback.onLog("starting exploit (umhpipe)...")
         val process = ProcessBuilder(timer.absolutePath, "umhpipe")
