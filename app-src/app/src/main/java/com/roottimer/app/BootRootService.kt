@@ -40,7 +40,7 @@ class BootRootService : Service() {
                 }
 
                 override fun onComplete(exitCode: Int, ksuLoaded: Boolean) {
-                    val live = modulesHasKsu() && ksuLoaded
+                    val live = ksuLoaded
                     Log.i(TAG, "Auto-root complete: exit=$exitCode loaded=$live")
                     notifyState(if (live) "KernelSU 3.2.5s is active" else "Auto-root failed; network remains gated")
                     if (!live) {
